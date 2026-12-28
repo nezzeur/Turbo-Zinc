@@ -33,6 +33,7 @@ Jeu de course sans fin en 2D, dans l'esprit des jeux d'arcade mobile façon Jetp
 ## Exports
 - Réglages dans `export_presets.cfg` (Windows, Linux, Web, Android), résultat dans `exports/` (pas dans git). Exemple : `godot --headless --path . --export-release Web`. Il faut les modèles d'export de Godot 4.8.
 - Android demande en plus le SDK Android, Java et une clé de signature, à ne jamais mettre dans git. Augmenter `version/code` à chaque nouvelle version. Le nom `com.nezzeur.turbozinc` ne pourra plus changer une fois le jeu sur le Play Store.
+- `itch/` : texte, couverture (`generateur/couverture.py`) et captures pour la page itch.io.
 - Tout nouveau dossier qui ne sert pas au jeu doit être ajouté à `exclude_filter`. Les icônes viennent de `generateur/icone.py`.
 
 ## Méthode
