@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Reglages" format=3]
+
+[ext_resource type="Script" path="res://scripts/reglages.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+montee = 875.0
+chute = 675.0
+vitesse_verticale_max = 215.0
+inclinaison_max = 14.0
+inclinaison_reactivite = 12.0
+defilement_depart = 150.0
+defilement_max = 290.0
+defilement_acceleration = 1.5
+plafond = 36.0
+sol = 212.0

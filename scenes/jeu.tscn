@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/jeu.gd" id="1"]
+[ext_resource type="Resource" path="res://reglages.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/decor.gd" id="3"]
+[ext_resource type="Texture2D" path="res://fonds/hangar.png" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="5"]
+
+[node name="Jeu" type="Node2D"]
+script = ExtResource("1")
+reglages = ExtResource("2")
+
+[node name="Decor" type="Node2D" parent="."]
+script = ExtResource("3")
+image = ExtResource("4")
+
+[node name="Joueur" parent="." instance=ExtResource("5")]
+position = Vector2(114, 135)
