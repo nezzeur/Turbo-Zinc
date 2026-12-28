@@ -1,3 +1,4 @@
 .godot/
-exports/
+exports/*
+!exports/.gdignore
 __pycache__/
