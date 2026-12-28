@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Univers" format=3]
+
+[ext_resource type="Script" path="res://scripts/univers.gd" id="1"]
+[ext_resource type="Texture2D" path="res://fonds/plans/hangar_0.png" id="p0"]
+[ext_resource type="Texture2D" path="res://fonds/plans/hangar_1.png" id="p1"]
+[ext_resource type="Texture2D" path="res://fonds/plans/hangar_2.png" id="p2"]
+[ext_resource type="Texture2D" path="res://fonds/plans/hangar_3.png" id="p3"]
+[ext_resource type="Texture2D" path="res://sprites/ennemi_hangar.png" id="e"]
+[ext_resource type="Texture2D" path="res://sprites/boss_hangar.png" id="b"]
+
+[resource]
+script = ExtResource("1")
+nom = "HANGAR SECRET"
+plans = Array[Texture2D]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2"), ExtResource("p3")])
+vitesses = Array[float]([0.05, 0.5, 0.8, 1.0])
+ennemi = ExtResource("e")
+boss = ExtResource("b")
+attaques = Array[int]([0, 3])
+meteo = 0

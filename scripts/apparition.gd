@@ -6,6 +6,7 @@ extends Node2D
 const ARC := preload("res://scenes/arc.tscn")
 const MISSILE := preload("res://scenes/missile.tscn")
 const ENNEMI := preload("res://scenes/ennemi.tscn")
+const OBUS := preload("res://scenes/obus.tscn")
 const HAUT := 14.0
 const BAS := 232.0
 
@@ -16,10 +17,15 @@ var hasard := RandomNumberGenerator.new()
 var arcs: Array[Arc] = []
 var missiles: Array[Missile] = []
 var ennemis: Array[Ennemi] = []
+var obus: Array[Obus] = []
+## Vrai pendant un boss ou une transition : plus de nouveaux motifs.
+var en_pause := false
+var image_ennemi: Texture2D
 
 var _arcs_libres: Array[Arc] = []
 var _missiles_libres: Array[Missile] = []
 var _ennemis_libres: Array[Ennemi] = []
+var _obus_libres: Array[Obus] = []
 ## Pixels à parcourir avant le prochain motif.
 var _reste := 0.0
 var _missiles_prevus := 0
@@ -36,7 +42,7 @@ func avancer(delta: float, vitesse: float, metres: float, avion: Vector2, largeu
 	_deplacer(delta, vitesse, avion, largeur)
 	if _missiles_prevus > 0:
 		_lancer_missiles(delta, vitesse, avion, largeur)
-	elif not missiles.any(func(m: Missile) -> bool: return m.en_alerte):
+	elif not en_pause and not missiles.any(func(m: Missile) -> bool: return m.en_alerte):
 		_reste -= vitesse * delta
 		if _reste <= 0.0:
 			var longueur := _nouveau_motif(largeur + 30.0, vitesse, metres)
@@ -48,6 +54,31 @@ func avancer(delta: float, vitesse: float, metres: float, avion: Vector2, largeu
 				butin.vague(largeur + 160.0, hasard.randf_range(65.0, 180.0), 16)
 			elif butin:
 				butin.remplir(largeur + 30.0 + longueur + espace / 2.0, metres, hasard)
+
+
+## Vrai quand il ne reste aucun obstacle, ni à l'écran ni prévu.
+func vide() -> bool:
+	return arcs.is_empty() and missiles.is_empty() and ennemis.is_empty() and obus.is_empty() and _missiles_prevus == 0
+
+
+## Relance les motifs après une pause.
+func reprendre() -> void:
+	en_pause = false
+	_reste = 0.0
+
+
+func lancer_salve(nombre: int) -> void:
+	_missiles_prevus = nombre
+	_attente_missile = 0.0
+
+
+func tirer_obus(centre: Vector2, vitesse: Vector2, rang := NAN) -> void:
+	var un: Obus = _obus_libres.pop_back()
+	if un == null:
+		un = OBUS.instantiate()
+		add_child(un)
+	un.placer(centre, vitesse, rang)
+	obus.append(un)
 
 
 ## Après le choc : plus rien de nouveau, mais ce qui est à l'écran continue.
@@ -67,18 +98,26 @@ func obstacle_touche(zones: Array[Zone]) -> Node2D:
 		for ennemi in ennemis:
 			if zone.touche(ennemi.zone()):
 				return ennemi
+		for un in obus:
+			if zone.touche(un.zone()):
+				return un
 	return null
 
 
-## Enlève un missile ou un ennemi détruit.
+## Enlève un missile, un ennemi ou un obus détruit. Un arc ou un boss reste en place.
 func retirer(obstacle: Node2D) -> void:
-	obstacle.hide()
 	if obstacle is Missile:
+		obstacle.hide()
 		missiles.erase(obstacle)
 		_missiles_libres.append(obstacle)
 	elif obstacle is Ennemi:
+		obstacle.hide()
 		ennemis.erase(obstacle)
 		_ennemis_libres.append(obstacle)
+	elif obstacle is Obus:
+		obstacle.hide()
+		obus.erase(obstacle)
+		_obus_libres.append(obstacle)
 
 
 func _deplacer(delta: float, vitesse: float, avion: Vector2, largeur: float) -> void:
@@ -99,6 +138,10 @@ func _deplacer(delta: float, vitesse: float, avion: Vector2, largeur: float) -> 
 		ennemi.avancer(delta, vitesse * delta)
 		if ennemi.position.x < -40.0:
 			retirer(ennemi)
+	for i in range(obus.size() - 1, -1, -1):
+		obus[i].avancer(delta)
+		if obus[i].sorti():
+			retirer(obus[i])
 
 
 func _lancer_missiles(delta: float, vitesse: float, avion: Vector2, largeur: float) -> void:
@@ -213,8 +256,7 @@ func _couloir(x: float, _vitesse: float) -> float:
 
 
 func _salve(_x: float, _vitesse: float) -> float:
-	_missiles_prevus = hasard.randi_range(1, 2)
-	_attente_missile = 0.0
+	lancer_salve(hasard.randi_range(1, 2))
 	return 0.0
 
 
@@ -232,6 +274,8 @@ func _escadrille(x: float, _vitesse: float) -> float:
 		if ennemi == null:
 			ennemi = ENNEMI.instantiate()
 			add_child(ennemi)
+		if image_ennemi:
+			ennemi.image.texture = image_ennemi
 		ennemi.placer(reglages, Vector2(x + AVANCE + ECART * i, hauteur), amplitude, frequence, phase - 0.9 * i)
 		ennemis.append(ennemi)
 	return AVANCE + ECART * (nombre - 1)

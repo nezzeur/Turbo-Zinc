@@ -53,16 +53,28 @@ func avancer(delta: float, recul: float, avion: Vector2, zones: Array[Zone], aim
 func remplir(milieu: float, metres: float, hasard: RandomNumberGenerator) -> void:
 	if metres >= _prochain_bonus and not bonus.visible:
 		_prochain_bonus = metres + reglages.bonus_ecart
-		# Jamais deux fois de suite le même bonus.
-		var types := Bonus.Type.values().filter(func(t: int) -> bool: return t != _dernier_type)
-		_dernier_type = types[hasard.randi_range(0, types.size() - 1)]
-		bonus.placer(_dernier_type, Vector2(milieu, hasard.randf_range(55.0, 195.0)))
+		offrir_bonus(milieu, hasard)
 	elif hasard.randf() < reglages.pieces_chance:
 		match hasard.randi_range(0, 3):
 			0: _ligne(milieu, hasard.randf_range(40.0, 205.0))
 			1: _bloc(milieu, hasard.randf_range(60.0, 185.0))
 			2: _pont(milieu, hasard.randf_range(80.0, 200.0))
 			3: vague(milieu, hasard.randf_range(65.0, 180.0), 9)
+
+
+func offrir_bonus(x: float, hasard: RandomNumberGenerator) -> void:
+	if bonus.visible:
+		return
+	# Jamais deux fois de suite le même bonus.
+	var types := Bonus.Type.values().filter(func(t: int) -> bool: return t != _dernier_type)
+	_dernier_type = types[hasard.randi_range(0, types.size() - 1)]
+	bonus.placer(_dernier_type, Vector2(x, hasard.randf_range(55.0, 195.0)))
+
+
+## Récompense d'un boss : plein de pièces éparpillées.
+func pluie(centre: Vector2, hasard: RandomNumberGenerator) -> void:
+	for i in 40:
+		_piece(Vector2(centre.x + hasard.randf_range(-70.0, 150.0), hasard.randf_range(40.0, 205.0)))
 
 
 func vague(milieu: float, hauteur: float, nombre: int) -> void:

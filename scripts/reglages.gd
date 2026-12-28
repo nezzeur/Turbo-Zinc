@@ -111,3 +111,25 @@ extends Resource
 @export var aimant_portee := 120.0
 ## Temps pendant lequel on ne craint rien après avoir perdu le bouclier (secondes).
 @export var bouclier_repit := 1.6
+
+@export_group("Voyage")
+## Univers de départ, pour tester : 0 hangar, 1 océan, 2 ville, 3 espace, 4 désert.
+@export_range(0, 4) var univers_depart := 0
+## Distance à parcourir dans un univers avant son boss (mètres).
+@export var boss_ecart := 2000.0
+
+@export_group("Boss")
+## Nombre de balles pour abattre le premier boss.
+@export var boss_vie := 60
+## Balles en plus pour chaque boss suivant.
+@export var boss_vie_en_plus := 15
+## Repos entre deux attaques (secondes).
+@export var boss_repos := 1.1
+## Vitesse des tirs du boss (px/s).
+@export var obus_vitesse := 150.0
+## Vitesse du boss quand il fonce (px/s).
+@export var boss_charge := 480.0
+## Hauteur du trou dans un rideau de tirs (px).
+@export var rideau_trou := 90.0
+## Temps entre deux bonus pendant un combat (secondes).
+@export var boss_bonus := 11.0

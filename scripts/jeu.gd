@@ -1,5 +1,5 @@
 extends Node2D
-## Fait avancer la partie : défilement, obstacles, tirs, pièces, bonus, collisions, puis écran de fin.
+## Fait avancer la partie : défilement, obstacles, boss, tirs, pièces, bonus, collisions, puis écran de fin.
 
 enum Etat { VOL, CHOC, FIN }
 
@@ -30,6 +30,10 @@ var _temps_secousse := 0.0
 @onready var tirs: Tirs = $Tirs
 @onready var explosions: Explosions = $Explosions
 @onready var butin: Butin = $Butin
+@onready var boss: Boss = $Boss
+@onready var transition: Transition = $Transition
+@onready var voyage: Voyage = $Voyage
+@onready var meteo: MeteoVisuelle = $Meteo
 @onready var affichage: Affichage = $Affichage
 @onready var fin: Fin = $Fin
 
@@ -43,6 +47,10 @@ func _ready() -> void:
 	butin.commencer(reglages)
 	butin.piece_prise.connect(_prendre_piece)
 	butin.bonus_pris.connect(_prendre_bonus)
+	boss.preparer(reglages, apparition, explosions)
+	voyage.univers_change.connect(_changer_univers)
+	voyage.annonce.connect(affichage.annoncer)
+	voyage.commencer(reglages, apparition, butin, boss, transition)
 	_ancien_record = Sauvegarde.record
 	affichage.montrer_distance(0, _ancien_record)
 	affichage.montrer_pieces(0)
@@ -61,11 +69,15 @@ func _physics_process(delta: float) -> void:
 	var largeur := get_viewport_rect().size.x
 	if etat == Etat.VOL:
 		vitesse = move_toward(vitesse, reglages.defilement_max, reglages.defilement_acceleration * delta)
+		voyage.avancer(delta, metres(), largeur)
 		apparition.avancer(delta, vitesse, metres(), joueur.position, largeur)
 	else:
 		vitesse = move_toward(vitesse, 0.0, _vitesse_choc / reglages.choc_duree * delta)
 		apparition.terminer(delta, vitesse, joueur.position, largeur)
 	distance += vitesse * delta
+	meteo.vitesse = vitesse
+	transition.avancer(delta)
+	boss.avancer(delta, joueur.position, largeur, etat == Etat.VOL)
 	decor.avancer(distance)
 	joueur.avancer(delta, vitesse)
 	explosions.avancer(delta, vitesse * delta)
@@ -82,10 +94,11 @@ func _physics_process(delta: float) -> void:
 			triple = maxf(triple - delta, 0.0)
 			aimant = maxf(aimant - delta, 0.0)
 			affichage.montrer_distance(int(metres()), _ancien_record)
+			affichage.vie_boss.montrer(float(boss.vie) / boss.vie_max if boss.present() else 0.0)
 			affichage.montrer_bonus(triple / reglages.triple_duree, aimant / reglages.aimant_duree)
 			var obstacle: Node2D = null
 			if joueur.repit <= 0.0:
-				obstacle = apparition.obstacle_touche(zones)
+				obstacle = _obstacle_touche(zones)
 			if obstacle != null and joueur.bouclier:
 				_perdre_bouclier(obstacle)
 			elif obstacle != null:
@@ -124,9 +137,9 @@ func _perdre_bouclier(obstacle: Node2D) -> void:
 	joueur.repit = reglages.bouclier_repit
 	_pause = reglages.choc_pause
 	_secouer(reglages.secousse_choc / 2.0)
-	if not obstacle is Arc:
+	if obstacle is Missile or obstacle is Ennemi:
 		explosions.creer(obstacle.position)
-		apparition.retirer(obstacle)
+	apparition.retirer(obstacle)
 
 
 ## Range les gains dans la sauvegarde. On peut l'appeler plusieurs fois sans compter double.
@@ -144,11 +157,31 @@ func _notification(quoi: int) -> void:
 			_encaisser()
 
 
-## Les balles blessent les ennemis. Les missiles sont blindés : les balles ricochent.
+func _changer_univers(univers: Univers) -> void:
+	decor.montrer(univers)
+	meteo.type = univers.meteo
+
+
+func _obstacle_touche(zones: Array[Zone]) -> Node2D:
+	if boss.present():
+		var danger := boss.zone()
+		if zones.any(func(zone: Zone) -> bool: return zone.touche(danger)):
+			return boss
+	return apparition.obstacle_touche(zones)
+
+
+## Les balles blessent les ennemis et le boss. Les missiles sont blindés : les balles ricochent.
 func _toucher_cibles() -> void:
 	for i in range(tirs.balles.size() - 1, -1, -1):
 		var balle := tirs.balles[i]
 		var zone := balle.zone()
+		if boss.present() and zone.touche(boss.cible()):
+			explosions.creer(balle.position, 0.3)
+			tirs.retirer(i)
+			if boss.blesser():
+				_pause = reglages.choc_pause
+				_secouer(reglages.secousse_choc)
+			continue
 		for ennemi in apparition.ennemis:
 			if zone.touche(ennemi.cible()):
 				explosions.creer(balle.position, 0.3)
@@ -182,8 +215,7 @@ func _choc(obstacle: Node2D) -> void:
 	affichage.montrer_bonus(0.0, 0.0)
 	explosions.creer(joueur.position + Vector2(10, 0), 1.3)
 	_secouer(reglages.secousse_choc)
-	if not obstacle is Arc:
-		apparition.retirer(obstacle)
+	apparition.retirer(obstacle)
 
 
 func _secouer(force: float) -> void:

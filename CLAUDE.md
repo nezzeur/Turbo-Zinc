@@ -14,7 +14,7 @@ Jeu de course sans fin en 2D, dans l'esprit des jeux d'arcade mobile façon Jetp
 ## Style
 - Pixel art détaillé et éclairé. Résolution interne 480 x 270, agrandie. Filtre de texture : Nearest partout.
 - `references/` : 5 maquettes du rendu visé. `fonds/` : les mêmes décors sans personnages. `sprites/` : images transparentes à l'échelle 1:1.
-- Les fonds sont des images fixes : ils ne bouclent pas et ne sont pas découpés en plans. Pour l'étape 1, enchaîner l'image et son miroir. Ensuite, les refaire en 3 ou 4 plans qui bouclent (Parallax2D). `generateur/` contient les scripts Python qui les dessinent (numpy, scipy, pillow).
+- `fonds/plans/` : les décors du jeu, en 4 plans de 960 px qui bouclent (Parallax2D), dessinés par `generateur/plans.py`. Les boss viennent de `generateur/boss.py`. Un univers = un fichier dans `univers/`. Les images fixes de `fonds/` ne servent plus que de modèle. `generateur/` demande numpy, scipy, pillow.
 - À faire en jeu, pas dans les images : hélice, flammes, fumée, explosions, lueurs, tremblement d'écran, petite pause à l'impact.
 
 ## Réglages du projet

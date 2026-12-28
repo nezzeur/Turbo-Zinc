@@ -1,14 +1,26 @@
 class_name Decor
 extends Node2D
-## Décor sans fin : l'image, puis son miroir, puis l'image...
+## Décor sans fin en plusieurs plans : plus un plan est proche, plus il défile vite.
 
-## Ce qui dépasse de l'écran, pour ne pas voir de trou quand il tremble.
+## Ce qui dépasse de l'écran, pour ne pas voir de trou quand il tremble. Les images l'ont déjà en haut et en bas.
 const MARGE := 10.0
-
-@export var image: Texture2D
 
 var _avant := 0.0
 var _maintenant := 0.0
+var _vitesses: Array[float] = []
+
+@onready var _plans: Array[Parallax2D] = [$Plan0, $Plan1, $Plan2, $Plan3]
+@onready var _vignette: Sprite2D = $Vignette
+
+
+func montrer(univers: Univers) -> void:
+	_vitesses = univers.vitesses
+	for i in _plans.size():
+		var image: Sprite2D = _plans[i].get_child(0)
+		image.texture = univers.plans[i]
+		image.position = Vector2(-MARGE, -MARGE)
+		_plans[i].repeat_size = Vector2(image.texture.get_width(), 0.0)
+	_placer()
 
 
 func avancer(distance: float) -> void:
@@ -17,25 +29,15 @@ func avancer(distance: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	queue_redraw()
+	_placer()
 
 
-func _draw() -> void:
+func _placer() -> void:
 	# Position entre deux pas de physique, pour un défilement fluide sur tous les écrans.
 	var distance := lerpf(_avant, _maintenant, Engine.get_physics_interpolation_fraction())
-	var taille := image.get_size()
-	var largeur_ecran := get_viewport_rect().size.x
-	var numero := floori((distance - MARGE) / taille.x)
-	var x := numero * taille.x - distance
-	while x < largeur_ecran + MARGE:
-		var source := Rect2(Vector2.ZERO, taille)
-		if posmod(numero, 2) == 1:
-			source.size.x = -taille.x  # largeur négative = image retournée
-		draw_texture_rect_region(image, Rect2(Vector2(x, 0.0), taille), source)
-		# La première et la dernière ligne sont étirées dans la marge.
-		source.size.y = 1.0
-		draw_texture_rect_region(image, Rect2(x, -MARGE, taille.x, MARGE), source)
-		source.position.y = taille.y - 1.0
-		draw_texture_rect_region(image, Rect2(x, taille.y, taille.x, MARGE), source)
-		numero += 1
-		x += taille.x
+	for i in _vitesses.size():
+		var largeur := _plans[i].repeat_size.x
+		_plans[i].scroll_offset.x = -fposmod(distance * _vitesses[i], largeur)
+	var ecran := get_viewport_rect().size.x
+	_vignette.position = Vector2(ecran / 2.0, 135.0)
+	_vignette.scale = Vector2(ecran + MARGE * 2.0, 270.0 + MARGE * 2.0) / _vignette.texture.get_size()

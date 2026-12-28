@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/decor.gd" id="1"]
+
+[sub_resource type="Gradient" id="degrade"]
+offsets = PackedFloat32Array(0.45, 1)
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0.03, 0.3)
+
+[sub_resource type="GradientTexture2D" id="vignette"]
+gradient = SubResource("degrade")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 1)
+
+[node name="Decor" type="Node2D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")
+
+[node name="Plan0" type="Parallax2D" parent="."]
+repeat_times = 3
+ignore_camera_scroll = true
+
+[node name="Image" type="Sprite2D" parent="Plan0"]
+centered = false
+
+[node name="Plan1" type="Parallax2D" parent="."]
+repeat_times = 3
+ignore_camera_scroll = true
+
+[node name="Image" type="Sprite2D" parent="Plan1"]
+centered = false
+
+[node name="Plan2" type="Parallax2D" parent="."]
+repeat_times = 3
+ignore_camera_scroll = true
+
+[node name="Image" type="Sprite2D" parent="Plan2"]
+centered = false
+
+[node name="Plan3" type="Parallax2D" parent="."]
+repeat_times = 3
+ignore_camera_scroll = true
+
+[node name="Image" type="Sprite2D" parent="Plan3"]
+centered = false
+
+[node name="Vignette" type="Sprite2D" parent="."]
+texture_filter = 2
+texture = SubResource("vignette")

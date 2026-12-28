@@ -2,8 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/jeu.gd" id="1"]
 [ext_resource type="Resource" path="res://reglages.tres" id="2"]
-[ext_resource type="Script" path="res://scripts/decor.gd" id="3"]
-[ext_resource type="Texture2D" path="res://fonds/hangar.png" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/decor.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="5"]
 [ext_resource type="Script" path="res://scripts/apparition.gd" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/fin.tscn" id="7"]
@@ -11,14 +10,23 @@
 [ext_resource type="Script" path="res://scripts/tirs.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/explosions.gd" id="10"]
 [ext_resource type="Script" path="res://scripts/butin.gd" id="11"]
+[ext_resource type="Script" path="res://scripts/transition.gd" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/boss.tscn" id="13"]
+[ext_resource type="Script" path="res://scripts/voyage.gd" id="14"]
+[ext_resource type="Script" path="res://scripts/meteo.gd" id="15"]
 
 [node name="Jeu" type="Node2D"]
 script = ExtResource("1")
 reglages = ExtResource("2")
 
-[node name="Decor" type="Node2D" parent="."]
-script = ExtResource("3")
-image = ExtResource("4")
+[node name="Decor" parent="." instance=ExtResource("3")]
+
+[node name="Transition" type="Node2D" parent="."]
+visible = false
+script = ExtResource("12")
+
+[node name="Boss" parent="." instance=ExtResource("13")]
+visible = false
 
 [node name="Butin" type="Node2D" parent="."]
 script = ExtResource("11")
@@ -34,6 +42,13 @@ position = Vector2(114, 135)
 
 [node name="Explosions" type="Node2D" parent="."]
 script = ExtResource("10")
+
+[node name="Meteo" type="Node2D" parent="."]
+visible = false
+script = ExtResource("15")
+
+[node name="Voyage" type="Node" parent="."]
+script = ExtResource("14")
 
 [node name="Affichage" parent="." instance=ExtResource("8")]
 

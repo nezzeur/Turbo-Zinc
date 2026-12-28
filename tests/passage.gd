@@ -21,6 +21,8 @@ func _lancer() -> void:
 	for metres: float in [0.0, 500.0, 2100.0]:
 		_arcs(graine, metres, secondes)
 		_missiles(graine, metres)
+	for univers: String in ["hangar", "ocean", "ville", "espace", "desert"]:
+		_boss(graine, univers, secondes)
 	print("ECHECS : %d" % echecs)
 	quit(1 if echecs else 0)
 
@@ -50,38 +52,18 @@ func _arcs(graine: int, metres: float, secondes: float) -> void:
 	var joueur: Joueur = objets[1]
 	var etats: Array[Vector3] = [Vector3(135, 0, 0)]
 	var minimum := 9999
+	var suite := {metres = metres}
 	for bloc in int(secondes / PAS / DUREE_APPUI):
-		var suivants: Array[Vector3] = []
-		var choix: Array[bool] = []
-		for etat in etats:
-			suivants.append_array([etat, etat])
-			choix.append_array([true, false])
-		for tick in DUREE_APPUI:
-			var vitesse := _vitesse(metres)
-			apparition.avancer(PAS, vitesse, metres, joueur.position, LARGEUR)
-			metres += vitesse * PAS / reglages.pixels_par_metre
-			var danger := apparition.arcs.any(func(a: Arc) -> bool:
-				return absf(a.position.x - 114.0) < a.demi_largeur() + 50.0)
-			danger = danger or apparition.ennemis.any(func(e: Ennemi) -> bool:
-				return absf(e.position.x - 114.0) < 80.0)
-			var restants: Array[Vector3] = []
-			var choix_restants: Array[bool] = []
-			for i in suivants.size():
-				joueur.position.y = suivants[i].x
-				joueur.vitesse_verticale = suivants[i].y
-				joueur.rotation = suivants[i].z
-				joueur.deplacer(PAS, choix[i])
-				if danger and _touche(apparition, joueur):
-					continue
-				restants.append(Vector3(joueur.position.y, joueur.vitesse_verticale, joueur.rotation))
-				choix_restants.append(choix[i])
-			suivants = restants
-			choix = choix_restants
-		# On garde un seul état par case, sinon leur nombre exploserait.
-		var cases := {}
-		for etat in suivants:
-			cases[Vector2i(roundi(etat.x / 6.0), roundi(etat.y / 45.0))] = etat
-		etats.assign(cases.values())
+		var suivi := _suivre(etats, joueur, func() -> bool:
+			var vitesse := _vitesse(suite.metres)
+			apparition.avancer(PAS, vitesse, suite.metres, joueur.position, LARGEUR)
+			suite.metres += vitesse * PAS / reglages.pixels_par_metre
+			return apparition.arcs.any(func(a: Arc) -> bool:
+				return absf(a.position.x - 114.0) < a.demi_largeur() + 50.0) or apparition.ennemis.any(func(e: Ennemi) -> bool:
+				return absf(e.position.x - 114.0) < 80.0),
+			func() -> bool: return _touche(apparition, joueur))
+		etats.assign(suivi)
+		metres = suite.metres
 		if bloc * DUREE_APPUI * PAS > 2.0:
 			minimum = mini(minimum, etats.size())
 		if etats.is_empty():
@@ -93,6 +75,79 @@ func _arcs(graine: int, metres: float, secondes: float) -> void:
 			for ennemi in apparition.ennemis:
 				ennemi.position.x = -500.0
 	print("arcs graine %d jusqu'à %d m : au moins %d positions possibles" % [graine, metres, minimum])
+	apparition.free()
+	joueur.free()
+
+
+## Avance d'un appui toutes les positions possibles, et renvoie celles qui survivent.
+## « avancer » fait un pas de jeu et dit s'il y a du danger près de l'avion.
+func _suivre(etats: Array[Vector3], joueur: Joueur, avancer: Callable, touche: Callable) -> Array:
+	var suivants: Array[Vector3] = []
+	var choix: Array[bool] = []
+	for etat in etats:
+		suivants.append_array([etat, etat])
+		choix.append_array([true, false])
+	for tick in DUREE_APPUI:
+		var danger: bool = avancer.call()
+		var restants: Array[Vector3] = []
+		var choix_restants: Array[bool] = []
+		for i in suivants.size():
+			joueur.position.y = suivants[i].x
+			joueur.vitesse_verticale = suivants[i].y
+			joueur.rotation = suivants[i].z
+			joueur.deplacer(PAS, choix[i])
+			if danger and touche.call():
+				continue
+			restants.append(Vector3(joueur.position.y, joueur.vitesse_verticale, joueur.rotation))
+			choix_restants.append(choix[i])
+		suivants = restants
+		choix = choix_restants
+	# On garde un seul état par case, sinon leur nombre exploserait.
+	var cases := {}
+	for etat in suivants:
+		cases[Vector2i(roundi(etat.x / 6.0), roundi(etat.y / 45.0))] = etat
+	return cases.values()
+
+
+## Combat contre un boss qu'on n'abat jamais. Il vise une des positions possibles.
+func _boss(graine: int, univers: String, secondes: float) -> void:
+	var objets := _creer(graine)
+	var apparition: Apparition = objets[0]
+	var joueur: Joueur = objets[1]
+	apparition.en_pause = true
+	var boss: Boss = load("res://scenes/boss.tscn").instantiate()
+	root.add_child(boss)
+	boss.preparer(reglages, apparition, null)
+	boss.arriver(load("res://univers/%s.tres" % univers), 100, LARGEUR)
+	boss.vie = 30  # Énervé, donc au plus dur.
+	var etats: Array[Vector3] = [Vector3(135, 0, 0)]
+	var minimum := 9999
+	var attaques := {}
+	for bloc in int(secondes / PAS / DUREE_APPUI):
+		var cible := Vector2(114.0, etats[etats.size() / 2].x)
+		etats.assign(_suivre(etats, joueur, func() -> bool:
+			boss.avancer(PAS, cible, LARGEUR, true)
+			apparition.avancer(PAS, reglages.defilement_max, 0.0, cible, LARGEUR)
+			return true,
+			func() -> bool:
+				var zones := joueur.zones()
+				var danger := boss.zone()
+				for zone in zones:
+					if zone.touche(danger):
+						return true
+				return apparition.obstacle_touche(zones) != null))
+		attaques[boss._attaque] = true
+		if bloc * DUREE_APPUI * PAS > 2.0:
+			minimum = mini(minimum, etats.size())
+		if etats.is_empty():
+			echecs += 1
+			print("BLOQUE boss %s, graine %d, attaque %d, position %s" % [univers, graine, boss._attaque, boss.position])
+			etats = [Vector3(135, 0, 0)]
+			for i in range(apparition.obus.size() - 1, -1, -1):
+				apparition.retirer(apparition.obus[i])
+			boss.position.x = maxf(boss.position.x, 300.0)
+	print("boss %s graine %d : %d attaques vues, au moins %d positions possibles" % [univers, graine, attaques.size(), minimum])
+	boss.free()
 	apparition.free()
 	joueur.free()
 

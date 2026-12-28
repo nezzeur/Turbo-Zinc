@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://sprites/piece_0.png" id="4"]
 [ext_resource type="Texture2D" path="res://sprites/bonus_triple.png" id="5"]
 [ext_resource type="Texture2D" path="res://sprites/bonus_aimant.png" id="6"]
+[ext_resource type="Script" path="res://scripts/vie_boss.gd" id="7"]
 
 [node name="Affichage" type="Node2D"]
 script = ExtResource("1")
@@ -59,3 +60,16 @@ couleur = Color(1, 0.35, 0.42, 1)
 texture = ExtResource("6")
 centered = false
 
+[node name="Annonce" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0)
+offset_top = 84.0
+offset_right = 480.0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="VieBoss" type="Node2D" parent="."]
+visible = false
+position = Vector2(240, 14)
+script = ExtResource("7")
