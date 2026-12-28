@@ -27,3 +27,41 @@ extends Resource
 @export var plafond := 36.0
 ## Hauteur la plus basse pour le centre de l'avion (px depuis le haut).
 @export var sol := 212.0
+
+@export_group("Distance")
+## Nombre de pixels qui font un mètre au compteur.
+@export var pixels_par_metre := 10.0
+
+@export_group("Obstacles")
+## Temps tranquille au début de la partie (secondes).
+@export var pause_depart := 2.0
+## Temps entre deux obstacles quand le jeu est lent (secondes).
+@export var pause_max := 1.2
+## Temps entre deux obstacles quand le jeu est à fond (secondes).
+@export var pause_min := 0.8
+## Vitesse des arcs tournants (degrés par seconde).
+@export var arc_rotation := 70.0
+## Distance à partir de laquelle arrivent les arcs en diagonale (mètres).
+@export var metres_diagonales := 150.0
+## Distance à partir de laquelle arrivent les missiles (mètres).
+@export var metres_missiles := 300.0
+## Distance à partir de laquelle arrivent les arcs tournants (mètres).
+@export var metres_tournants := 500.0
+
+@export_group("Missiles")
+## Durée de l'alerte au bord de l'écran (secondes).
+@export var missile_alerte := 1.4
+## Fin de l'alerte pendant laquelle le missile ne vise plus (secondes).
+@export var missile_verrouillage := 0.45
+## Rapidité avec laquelle l'alerte suit l'avion (plus grand = plus précis).
+@export var missile_suivi := 4.0
+## Vitesse du missile, en plus de celle du décor (px/s).
+@export var missile_vitesse := 230.0
+## Temps entre deux missiles d'une même salve (secondes).
+@export var missile_ecart := 0.7
+
+@export_group("Choc")
+## Petite pause au moment du choc (secondes).
+@export var choc_pause := 0.09
+## Temps entre le choc et l'écran de fin (secondes).
+@export var choc_duree := 1.3

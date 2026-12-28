@@ -5,7 +5,7 @@ extends Node2D
 const COULEURS: Array[Color] = [Color("ff5a1f"), Color("ffb52e"), Color("fff3a8")]
 const IMAGES_PAR_SECONDE := 20.0
 
-var pousse := false
+@export var pousse := false
 
 var _longueur := 8.0
 var _attente := 0.0

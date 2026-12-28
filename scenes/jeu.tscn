@@ -5,6 +5,9 @@
 [ext_resource type="Script" path="res://scripts/decor.gd" id="3"]
 [ext_resource type="Texture2D" path="res://fonds/hangar.png" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/apparition.gd" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/fin.tscn" id="7"]
+[ext_resource type="FontFile" path="res://polices/pixel.png" id="8"]
 
 [node name="Jeu" type="Node2D"]
 script = ExtResource("1")
@@ -14,5 +17,18 @@ reglages = ExtResource("2")
 script = ExtResource("3")
 image = ExtResource("4")
 
+[node name="Apparition" type="Node2D" parent="."]
+script = ExtResource("6")
+
 [node name="Joueur" parent="." instance=ExtResource("5")]
 position = Vector2(114, 135)
+
+[node name="Compteur" type="Label" parent="."]
+offset_left = 12.0
+offset_top = 6.0
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("8")
+theme_override_font_sizes/font_size = 22
+text = "0 M"
+
+[node name="Fin" parent="." instance=ExtResource("7")]

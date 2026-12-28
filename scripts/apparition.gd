@@ -1,0 +1,184 @@
+class_name Apparition
+extends Node2D
+## Place les obstacles par motifs, les fait avancer et réutilise ceux qui sont sortis de l'écran.
+## Règle d'or : il reste toujours un passage. Les missiles ne partent qu'une fois les arcs passés.
+
+const ARC := preload("res://scenes/arc.tscn")
+const MISSILE := preload("res://scenes/missile.tscn")
+const HAUT := 14.0
+const BAS := 232.0
+
+var reglages: Reglages
+var hasard := RandomNumberGenerator.new()
+var arcs: Array[Arc] = []
+var missiles: Array[Missile] = []
+
+var _arcs_libres: Array[Arc] = []
+var _missiles_libres: Array[Missile] = []
+## Pixels à parcourir avant le prochain motif.
+var _reste := 0.0
+var _missiles_prevus := 0
+var _attente_missile := 0.0
+var _dernier := Callable()
+
+
+func commencer(p_reglages: Reglages) -> void:
+	reglages = p_reglages
+	_reste = reglages.pause_depart * reglages.defilement_depart
+
+
+func avancer(delta: float, vitesse: float, metres: float, avion: Vector2, largeur: float) -> void:
+	_deplacer(delta, vitesse, avion, largeur)
+	if _missiles_prevus > 0:
+		_lancer_missiles(delta, vitesse, avion, largeur)
+	elif not missiles.any(func(m: Missile) -> bool: return m.en_alerte):
+		_reste -= vitesse * delta
+		if _reste <= 0.0:
+			var longueur := _nouveau_motif(largeur + 30.0, vitesse, metres)
+			var allure := inverse_lerp(reglages.defilement_depart, reglages.defilement_max, vitesse)
+			_reste = longueur + vitesse * lerpf(reglages.pause_max, reglages.pause_min, clampf(allure, 0.0, 1.0))
+
+
+## Après le choc : plus rien de nouveau, mais ce qui est à l'écran continue.
+func terminer(delta: float, vitesse: float, avion: Vector2, largeur: float) -> void:
+	_deplacer(delta, vitesse, avion, largeur)
+
+
+func touche(zones: Array[Zone]) -> bool:
+	for zone in zones:
+		for arc in arcs:
+			if zone.touche(arc.zone()):
+				return true
+		for missile in missiles:
+			if not missile.en_alerte and zone.touche(missile.zone()):
+				return true
+	return false
+
+
+func _deplacer(delta: float, vitesse: float, avion: Vector2, largeur: float) -> void:
+	for i in range(arcs.size() - 1, -1, -1):
+		var arc := arcs[i]
+		arc.avancer(delta, vitesse * delta)
+		if arc.position.x + arc.demi_largeur() < -20.0:
+			arc.hide()
+			arcs.remove_at(i)
+			_arcs_libres.append(arc)
+	for i in range(missiles.size() - 1, -1, -1):
+		var missile := missiles[i]
+		missile.avancer(delta, vitesse * delta, avion.y, largeur)
+		if missile.position.x < -60.0:
+			missile.hide()
+			missiles.remove_at(i)
+			_missiles_libres.append(missile)
+
+
+func _lancer_missiles(delta: float, vitesse: float, avion: Vector2, largeur: float) -> void:
+	_attente_missile -= delta
+	if _attente_missile > 0.0:
+		return
+	# L'alerte ne démarre que si tous les arcs auront dépassé l'avion au départ du missile.
+	for arc in arcs:
+		if arc.position.x + arc.demi_largeur() - vitesse * reglages.missile_alerte > avion.x - 50.0:
+			return
+	var missile: Missile = _missiles_libres.pop_back()
+	if missile == null:
+		missile = MISSILE.instantiate()
+		add_child(missile)
+	missile.placer(reglages, avion.y, largeur)
+	missiles.append(missile)
+	_missiles_prevus -= 1
+	_attente_missile = reglages.missile_ecart
+
+
+## Choisit un motif, le place à partir de x et renvoie sa longueur en pixels.
+func _nouveau_motif(x: float, vitesse: float, metres: float) -> float:
+	var motifs: Array[Callable] = [_vertical, _horizontal, _porte, _couloir]
+	if metres >= reglages.metres_diagonales:
+		motifs.append_array([_diagonal, _slalom])
+	if metres >= reglages.metres_missiles:
+		motifs.append_array([_salve, _salve])
+	if metres >= reglages.metres_tournants:
+		motifs.append_array([_tournant, _tournant])
+	# Jamais deux fois de suite le même motif.
+	motifs = motifs.filter(func(m: Callable) -> bool: return m != _dernier)
+	_dernier = motifs[hasard.randi_range(0, motifs.size() - 1)]
+	return _dernier.call(x, vitesse)
+
+
+func _arc(centre: Vector2, longueur: float, angle := 0.0, vitesse_rotation := 0.0) -> void:
+	var arc: Arc = _arcs_libres.pop_back()
+	if arc == null:
+		arc = ARC.instantiate()
+		add_child(arc)
+	arc.placer(centre, longueur, angle, vitesse_rotation)
+	arcs.append(arc)
+
+
+## Arc vertical qui va de la hauteur « haut » à la hauteur « bas ».
+func _arc_vertical(x: float, haut: float, bas: float) -> void:
+	_arc(Vector2(x, (haut + bas) / 2.0), bas - haut)
+
+
+func _vertical(x: float, _vitesse: float) -> float:
+	var longueur := hasard.randf_range(60.0, 95.0)
+	var haut := hasard.randf_range(HAUT + 6.0, BAS - 6.0 - longueur)
+	_arc_vertical(x, haut, haut + longueur)
+	return 0.0
+
+
+func _horizontal(x: float, _vitesse: float) -> float:
+	var longueur := hasard.randf_range(70.0, 120.0)
+	_arc(Vector2(x + longueur / 2.0, hasard.randf_range(50.0, 200.0)), longueur, PI / 2.0)
+	return longueur
+
+
+func _diagonal(x: float, _vitesse: float) -> float:
+	var longueur := hasard.randf_range(80.0, 110.0)
+	var sens := 1.0 if hasard.randf() < 0.5 else -1.0
+	_arc(Vector2(x + 40.0, hasard.randf_range(70.0, 176.0)), longueur, sens * PI / 4.0)
+	return 80.0
+
+
+## Le centre reste loin du milieu, pour laisser une grande place d'un côté.
+func _tournant(x: float, _vitesse: float) -> float:
+	var hauteur := hasard.randf_range(66.0, 84.0) if hasard.randf() < 0.5 else hasard.randf_range(162.0, 180.0)
+	var sens := 1.0 if hasard.randf() < 0.5 else -1.0
+	_arc(Vector2(x + 50.0, hauteur), hasard.randf_range(78.0, 96.0), hasard.randf_range(0.0, PI),
+			sens * deg_to_rad(reglages.arc_rotation))
+	return 100.0
+
+
+## Deux arcs l'un au-dessus de l'autre, avec un trou de 100 pixels.
+func _porte(x: float, _vitesse: float) -> float:
+	var trou := hasard.randf_range(90.0, 156.0)
+	_arc_vertical(x, HAUT, trou - 50.0)
+	_arc_vertical(x, trou + 50.0, BAS)
+	return 0.0
+
+
+## Passer dessous puis dessus, ou l'inverse.
+func _slalom(x: float, vitesse: float) -> float:
+	var ecart := vitesse * 1.1
+	var en_haut := hasard.randf() < 0.5
+	for i in 2:
+		if en_haut:
+			_arc_vertical(x + ecart * i, HAUT, 130.0)
+		else:
+			_arc_vertical(x + ecart * i, 116.0, BAS)
+		en_haut = not en_haut
+	return ecart
+
+
+## Deux arcs horizontaux : on passe entre les deux.
+func _couloir(x: float, _vitesse: float) -> float:
+	var longueur := hasard.randf_range(80.0, 130.0)
+	var milieu := hasard.randf_range(105.0, 140.0)
+	_arc(Vector2(x + longueur / 2.0, milieu - 52.0), longueur, PI / 2.0)
+	_arc(Vector2(x + longueur / 2.0, milieu + 52.0), longueur, PI / 2.0)
+	return longueur
+
+
+func _salve(_x: float, _vitesse: float) -> float:
+	_missiles_prevus = hasard.randi_range(1, 2)
+	_attente_missile = 0.0
+	return 0.0
