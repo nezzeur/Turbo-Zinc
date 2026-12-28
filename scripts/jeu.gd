@@ -1,5 +1,5 @@
 extends Node2D
-## Fait avancer la partie : défilement, obstacles, tirs, collisions, puis écran de fin.
+## Fait avancer la partie : défilement, obstacles, tirs, pièces, bonus, collisions, puis écran de fin.
 
 enum Etat { VOL, CHOC, FIN }
 
@@ -10,12 +10,18 @@ const HAUTEUR := 270.0
 var etat := Etat.VOL
 var vitesse := 0.0
 var distance := 0.0
+var pieces := 0
+var triple := 0.0
+var aimant := 0.0
 
 var _vitesse_choc := 0.0
 var _pause := 0.0
 var _temps_choc := 0.0
 var _marge_haut := 0.0
 var _secousse := 0.0
+var _pieces_encaissees := 0
+var _ancien_record := 0
+var _metres_finaux := 0
 var _temps_secousse := 0.0
 
 @onready var decor: Decor = $Decor
@@ -23,7 +29,8 @@ var _temps_secousse := 0.0
 @onready var joueur: Joueur = $Joueur
 @onready var tirs: Tirs = $Tirs
 @onready var explosions: Explosions = $Explosions
-@onready var compteur: Label = $Compteur
+@onready var butin: Butin = $Butin
+@onready var affichage: Affichage = $Affichage
 @onready var fin: Fin = $Fin
 
 
@@ -32,6 +39,14 @@ func _ready() -> void:
 	joueur.reglages = reglages
 	tirs.reglages = reglages
 	apparition.commencer(reglages)
+	apparition.butin = butin
+	butin.commencer(reglages)
+	butin.piece_prise.connect(_prendre_piece)
+	butin.bonus_pris.connect(_prendre_bonus)
+	_ancien_record = Sauvegarde.record
+	affichage.montrer_distance(0, _ancien_record)
+	affichage.montrer_pieces(0)
+	affichage.montrer_bonus(0.0, 0.0)
 	fin.rejouer.connect(_rejouer)
 	get_viewport().size_changed.connect(_centrer)
 	_centrer()
@@ -54,26 +69,79 @@ func _physics_process(delta: float) -> void:
 	decor.avancer(distance)
 	joueur.avancer(delta, vitesse)
 	explosions.avancer(delta, vitesse * delta)
-	if tirs.avancer(delta, etat == Etat.VOL, joueur.bouche(), largeur):
+	if tirs.avancer(delta, etat == Etat.VOL, triple > 0.0, joueur.bouche(), largeur):
 		joueur.eclair.briller()
 	_toucher_cibles()
+	var zones: Array[Zone] = []
+	if etat == Etat.VOL:
+		zones = joueur.zones()
+	butin.avancer(delta, vitesse * delta, joueur.position, zones, aimant > 0.0 and etat == Etat.VOL)
 
 	match etat:
 		Etat.VOL:
-			compteur.text = "%d M" % metres()
-			var obstacle := apparition.obstacle_touche(joueur.zones())
-			if obstacle != null:
+			triple = maxf(triple - delta, 0.0)
+			aimant = maxf(aimant - delta, 0.0)
+			affichage.montrer_distance(int(metres()), _ancien_record)
+			affichage.montrer_bonus(triple / reglages.triple_duree, aimant / reglages.aimant_duree)
+			var obstacle: Node2D = null
+			if joueur.repit <= 0.0:
+				obstacle = apparition.obstacle_touche(zones)
+			if obstacle != null and joueur.bouclier:
+				_perdre_bouclier(obstacle)
+			elif obstacle != null:
 				_choc(obstacle)
 		Etat.CHOC:
 			_temps_choc += delta
 			if _temps_choc >= reglages.choc_duree:
 				etat = Etat.FIN
-				compteur.hide()
-				fin.afficher(compteur.text)
+				affichage.hide()
+				fin.afficher(_metres_finaux, _ancien_record, pieces, Sauvegarde.pieces)
 
 
 func metres() -> float:
 	return distance / reglages.pixels_par_metre
+
+
+func _prendre_piece(place: Vector2) -> void:
+	pieces += 1
+	affichage.montrer_pieces(pieces)
+	explosions.creer(place, 0.12)
+
+
+func _prendre_bonus(type: Bonus.Type, _place: Vector2) -> void:
+	match type:
+		Bonus.Type.TRIPLE:
+			triple = reglages.triple_duree
+		Bonus.Type.AIMANT:
+			aimant = reglages.aimant_duree
+		Bonus.Type.BOUCLIER:
+			joueur.bouclier = true
+
+
+## Le bouclier encaisse un choc, puis on ne craint rien le temps de se dégager.
+func _perdre_bouclier(obstacle: Node2D) -> void:
+	joueur.bouclier = false
+	joueur.repit = reglages.bouclier_repit
+	_pause = reglages.choc_pause
+	_secouer(reglages.secousse_choc / 2.0)
+	if not obstacle is Arc:
+		explosions.creer(obstacle.position)
+		apparition.retirer(obstacle)
+
+
+## Range les gains dans la sauvegarde. On peut l'appeler plusieurs fois sans compter double.
+func _encaisser() -> void:
+	Sauvegarde.pieces += pieces - _pieces_encaissees
+	_pieces_encaissees = pieces
+	Sauvegarde.record = maxi(Sauvegarde.record, int(metres()))
+	Sauvegarde.enregistrer()
+
+
+## Si on quitte ou si le téléphone met le jeu de côté en pleine partie, on ne perd rien.
+func _notification(quoi: int) -> void:
+	if quoi in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_GO_BACK_REQUEST]:
+		if etat == Etat.VOL and is_node_ready():
+			_encaisser()
 
 
 ## Les balles blessent les ennemis. Les missiles sont blindés : les balles ricochent.
@@ -108,7 +176,10 @@ func _choc(obstacle: Node2D) -> void:
 	etat = Etat.CHOC
 	_vitesse_choc = vitesse
 	_pause = reglages.choc_pause
+	_metres_finaux = int(metres())
+	_encaisser()
 	joueur.casser()
+	affichage.montrer_bonus(0.0, 0.0)
 	explosions.creer(joueur.position + Vector2(10, 0), 1.3)
 	_secouer(reglages.secousse_choc)
 	if not obstacle is Arc:

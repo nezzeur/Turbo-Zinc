@@ -8,6 +8,13 @@ const BOUCHE := Vector2(38, -6)
 var reglages: Reglages
 var vitesse_verticale := 0.0
 var touche := false
+var bouclier := false:
+	set(valeur):
+		bouclier = valeur
+		bulle.visible = valeur
+
+## Temps restant sans rien craindre, après avoir perdu le bouclier.
+var repit := 0.0
 
 # Zones un peu plus petites que l'image, pour pardonner les frôlements : la luge et le pilote.
 var _zones: Array[Zone] = [
@@ -18,6 +25,7 @@ var _zones: Array[Zone] = [
 @onready var flamme: Flamme = $Flamme
 @onready var fumee: CPUParticles2D = $Fumee
 @onready var eclair: Eclair = $Eclair
+@onready var bulle: Node2D = $Bulle
 
 
 func avancer(delta: float, vitesse_defilement: float) -> void:
@@ -25,6 +33,9 @@ func avancer(delta: float, vitesse_defilement: float) -> void:
 	var monte := not touche and (Input.is_action_pressed("monter") or Input.is_action_just_pressed("monter"))
 	deplacer(delta, monte)
 	flamme.pousse = monte
+	repit = maxf(repit - delta, 0.0)
+	# L'avion clignote tant qu'il ne craint rien.
+	modulate.a = 0.35 if fmod(repit, 0.16) > 0.08 else 1.0
 	# La fumée reste sur place dans le décor : elle recule donc à la vitesse du défilement.
 	fumee.initial_velocity_min = vitesse_defilement * 0.9
 	fumee.initial_velocity_max = vitesse_defilement

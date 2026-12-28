@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/fin.gd" id="1"]
 [ext_resource type="FontFile" path="res://polices/pixel.png" id="2"]
+[ext_resource type="Texture2D" path="res://sprites/piece_0.png" id="3"]
 
 [node name="Fin" type="CanvasLayer"]
 visible = false
@@ -19,7 +20,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 6
 alignment = 1
 
 [node name="Titre" type="Label" parent="Textes"]
@@ -37,6 +38,31 @@ theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 44
 text = "0 M"
 horizontal_alignment = 1
+
+[node name="Record" type="Label" parent="Textes"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+
+[node name="Ligne" type="HBoxContainer" parent="Textes"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="Piece" type="TextureRect" parent="Textes/Ligne"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3")
+stretch_mode = 5
+
+[node name="Gains" type="Label" parent="Textes/Ligne"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.23, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 11
 
 [node name="Espace" type="Control" parent="Textes"]
 custom_minimum_size = Vector2(0, 8)

@@ -91,3 +91,23 @@ extends Resource
 @export var secousse_duree := 0.4
 ## Petite pause quand un ennemi explose (secondes).
 @export var ennemi_pause := 0.035
+
+@export_group("Pièces")
+## Chance d'avoir des pièces entre deux obstacles (0 à 1).
+@export var pieces_chance := 0.65
+
+@export_group("Bonus")
+## Distance du premier bonus (mètres).
+@export var bonus_premier := 120.0
+## Distance entre deux bonus (mètres).
+@export var bonus_ecart := 250.0
+## Durée du tir triple (secondes).
+@export var triple_duree := 8.0
+## Angle entre les balles du tir triple (degrés).
+@export var triple_angle := 8.0
+## Durée de l'aimant (secondes).
+@export var aimant_duree := 10.0
+## Distance à laquelle l'aimant attire les pièces (px).
+@export var aimant_portee := 120.0
+## Temps pendant lequel on ne craint rien après avoir perdu le bouclier (secondes).
+@export var bouclier_repit := 1.6

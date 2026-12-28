@@ -2,6 +2,8 @@ class_name Balle
 extends Node2D
 ## Une balle. Sa position est celle de sa pointe.
 
+var vitesse := Vector2.ZERO
+
 
 func zone() -> Zone:
 	return Zone.new(Vector2(-10, 0), Vector2.ZERO, 1.5).placee(transform)

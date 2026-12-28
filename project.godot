@@ -9,6 +9,10 @@ config/icon="res://sprites/heros_luge.png"
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0, 0, 0, 1)
 
+[autoload]
+
+Sauvegarde="*res://scripts/sauvegarde.gd"
+
 [display]
 
 window/size/viewport_width=480

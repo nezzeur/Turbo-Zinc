@@ -7,9 +7,10 @@
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="5"]
 [ext_resource type="Script" path="res://scripts/apparition.gd" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/fin.tscn" id="7"]
-[ext_resource type="FontFile" path="res://polices/pixel.png" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/affichage.tscn" id="8"]
 [ext_resource type="Script" path="res://scripts/tirs.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/explosions.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/butin.gd" id="11"]
 
 [node name="Jeu" type="Node2D"]
 script = ExtResource("1")
@@ -18,6 +19,9 @@ reglages = ExtResource("2")
 [node name="Decor" type="Node2D" parent="."]
 script = ExtResource("3")
 image = ExtResource("4")
+
+[node name="Butin" type="Node2D" parent="."]
+script = ExtResource("11")
 
 [node name="Apparition" type="Node2D" parent="."]
 script = ExtResource("6")
@@ -31,12 +35,6 @@ position = Vector2(114, 135)
 [node name="Explosions" type="Node2D" parent="."]
 script = ExtResource("10")
 
-[node name="Compteur" type="Label" parent="."]
-offset_left = 12.0
-offset_top = 6.0
-mouse_filter = 2
-theme_override_fonts/font = ExtResource("8")
-theme_override_font_sizes/font_size = 22
-text = "0 M"
+[node name="Affichage" parent="." instance=ExtResource("8")]
 
 [node name="Fin" parent="." instance=ExtResource("7")]

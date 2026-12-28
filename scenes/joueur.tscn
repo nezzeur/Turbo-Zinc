@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://sprites/heros_luge.png" id="3"]
 [ext_resource type="Texture2D" path="res://sprites/fumee.png" id="4"]
 [ext_resource type="Script" path="res://scripts/eclair.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/bulle.gd" id="6"]
 
 [sub_resource type="Curve" id="taille"]
 _data = [Vector2(0, 0.5), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
@@ -41,3 +42,7 @@ texture = ExtResource("3")
 visible = false
 position = Vector2(41, -6)
 script = ExtResource("5")
+
+[node name="Bulle" type="Node2D" parent="."]
+visible = false
+script = ExtResource("6")

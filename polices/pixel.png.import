@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/pixel.png-20f5305fd293e3052386efbf20c9651c.fo
 
 [params]
 
-character_ranges=PackedStringArray("0x20-0x5F -1", "0xC9-0xC9 -1", "0xC8-0xC8 -1", "0xC0-0xC0 -1", "0xCA-0xCA -1")
+character_ranges=PackedStringArray("0x20-0x5F -1 0 -5", "0xC9-0xC9 -1 0 -5", "0xC8-0xC8 -1 0 -5", "0xC0-0xC0 -1 0 -5", "0xCA-0xCA -1 0 -5")
 kerning_pairs=PackedStringArray()
 columns=17
 rows=4

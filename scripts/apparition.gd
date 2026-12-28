@@ -10,6 +10,8 @@ const HAUT := 14.0
 const BAS := 232.0
 
 var reglages: Reglages
+## Reçoit les espaces libres à remplir de pièces et de bonus. Peut rester vide.
+var butin: Butin
 var hasard := RandomNumberGenerator.new()
 var arcs: Array[Arc] = []
 var missiles: Array[Missile] = []
@@ -39,7 +41,13 @@ func avancer(delta: float, vitesse: float, metres: float, avion: Vector2, largeu
 		if _reste <= 0.0:
 			var longueur := _nouveau_motif(largeur + 30.0, vitesse, metres)
 			var allure := inverse_lerp(reglages.defilement_depart, reglages.defilement_max, vitesse)
-			_reste = longueur + vitesse * lerpf(reglages.pause_max, reglages.pause_min, clampf(allure, 0.0, 1.0))
+			var espace := vitesse * lerpf(reglages.pause_max, reglages.pause_min, clampf(allure, 0.0, 1.0))
+			_reste = longueur + espace
+			# Pendant une salve, une longue vague de pièces occupe le ciel vide.
+			if butin and _missiles_prevus > 0:
+				butin.vague(largeur + 160.0, hasard.randf_range(65.0, 180.0), 16)
+			elif butin:
+				butin.remplir(largeur + 30.0 + longueur + espace / 2.0, metres, hasard)
 
 
 ## Après le choc : plus rien de nouveau, mais ce qui est à l'écran continue.
