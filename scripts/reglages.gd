@@ -65,3 +65,29 @@ extends Resource
 @export var choc_pause := 0.09
 ## Temps entre le choc et l'écran de fin (secondes).
 @export var choc_duree := 1.3
+
+@export_group("Tirs")
+## Nombre de balles par seconde.
+@export var tirs_par_seconde := 6.5
+## Vitesse des balles à l'écran (px/s).
+@export var balle_vitesse := 460.0
+
+@export_group("Ennemis")
+## Distance à partir de laquelle arrivent les avions ennemis (mètres).
+@export var metres_ennemis := 200.0
+## Nombre de balles pour abattre un ennemi.
+@export var ennemi_vie := 3
+## Vitesse d'un ennemi, en plus de celle du décor (px/s).
+@export var ennemi_vitesse := 40.0
+## Hauteur maximale de ses vagues, vers le haut comme vers le bas (px).
+@export var ennemi_ondulation := 34.0
+
+@export_group("Secousses")
+## Tremblement quand un ennemi explose (px). 0 pour l'enlever.
+@export var secousse_ennemi := 2.0
+## Tremblement quand l'avion est touché (px). 0 pour l'enlever.
+@export var secousse_choc := 6.0
+## Durée d'un tremblement (secondes).
+@export var secousse_duree := 0.4
+## Petite pause quand un ennemi explose (secondes).
+@export var ennemi_pause := 0.035

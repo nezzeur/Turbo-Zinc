@@ -1,10 +1,11 @@
 class_name Apparition
 extends Node2D
 ## Place les obstacles par motifs, les fait avancer et réutilise ceux qui sont sortis de l'écran.
-## Règle d'or : il reste toujours un passage. Les missiles ne partent qu'une fois les arcs passés.
+## Règle d'or : il reste toujours un passage. Les missiles ne partent qu'une fois le reste passé.
 
 const ARC := preload("res://scenes/arc.tscn")
 const MISSILE := preload("res://scenes/missile.tscn")
+const ENNEMI := preload("res://scenes/ennemi.tscn")
 const HAUT := 14.0
 const BAS := 232.0
 
@@ -12,9 +13,11 @@ var reglages: Reglages
 var hasard := RandomNumberGenerator.new()
 var arcs: Array[Arc] = []
 var missiles: Array[Missile] = []
+var ennemis: Array[Ennemi] = []
 
 var _arcs_libres: Array[Arc] = []
 var _missiles_libres: Array[Missile] = []
+var _ennemis_libres: Array[Ennemi] = []
 ## Pixels à parcourir avant le prochain motif.
 var _reste := 0.0
 var _missiles_prevus := 0
@@ -44,15 +47,30 @@ func terminer(delta: float, vitesse: float, avion: Vector2, largeur: float) -> v
 	_deplacer(delta, vitesse, avion, largeur)
 
 
-func touche(zones: Array[Zone]) -> bool:
+## L'obstacle touché par une de ces zones, ou null.
+func obstacle_touche(zones: Array[Zone]) -> Node2D:
 	for zone in zones:
 		for arc in arcs:
 			if zone.touche(arc.zone()):
-				return true
+				return arc
 		for missile in missiles:
 			if not missile.en_alerte and zone.touche(missile.zone()):
-				return true
-	return false
+				return missile
+		for ennemi in ennemis:
+			if zone.touche(ennemi.zone()):
+				return ennemi
+	return null
+
+
+## Enlève un missile ou un ennemi détruit.
+func retirer(obstacle: Node2D) -> void:
+	obstacle.hide()
+	if obstacle is Missile:
+		missiles.erase(obstacle)
+		_missiles_libres.append(obstacle)
+	elif obstacle is Ennemi:
+		ennemis.erase(obstacle)
+		_ennemis_libres.append(obstacle)
 
 
 func _deplacer(delta: float, vitesse: float, avion: Vector2, largeur: float) -> void:
@@ -67,18 +85,24 @@ func _deplacer(delta: float, vitesse: float, avion: Vector2, largeur: float) -> 
 		var missile := missiles[i]
 		missile.avancer(delta, vitesse * delta, avion.y, largeur)
 		if missile.position.x < -60.0:
-			missile.hide()
-			missiles.remove_at(i)
-			_missiles_libres.append(missile)
+			retirer(missile)
+	for i in range(ennemis.size() - 1, -1, -1):
+		var ennemi := ennemis[i]
+		ennemi.avancer(delta, vitesse * delta)
+		if ennemi.position.x < -40.0:
+			retirer(ennemi)
 
 
 func _lancer_missiles(delta: float, vitesse: float, avion: Vector2, largeur: float) -> void:
 	_attente_missile -= delta
 	if _attente_missile > 0.0:
 		return
-	# L'alerte ne démarre que si tous les arcs auront dépassé l'avion au départ du missile.
+	# L'alerte ne démarre que si les arcs et les ennemis auront tous dépassé l'avion au départ du missile.
 	for arc in arcs:
 		if arc.position.x + arc.demi_largeur() - vitesse * reglages.missile_alerte > avion.x - 50.0:
+			return
+	for ennemi in ennemis:
+		if ennemi.position.x + 27.0 - (vitesse + reglages.ennemi_vitesse) * reglages.missile_alerte > avion.x - 50.0:
 			return
 	var missile: Missile = _missiles_libres.pop_back()
 	if missile == null:
@@ -95,6 +119,8 @@ func _nouveau_motif(x: float, vitesse: float, metres: float) -> float:
 	var motifs: Array[Callable] = [_vertical, _horizontal, _porte, _couloir]
 	if metres >= reglages.metres_diagonales:
 		motifs.append_array([_diagonal, _slalom])
+	if metres >= reglages.metres_ennemis:
+		motifs.append_array([_escadrille, _escadrille])
 	if metres >= reglages.metres_missiles:
 		motifs.append_array([_salve, _salve])
 	if metres >= reglages.metres_tournants:
@@ -182,3 +208,22 @@ func _salve(_x: float, _vitesse: float) -> float:
 	_missiles_prevus = hasard.randi_range(1, 2)
 	_attente_missile = 0.0
 	return 0.0
+
+
+## Un à trois ennemis à la queue leu leu, qui suivent la même vague.
+func _escadrille(x: float, _vitesse: float) -> float:
+	const AVANCE := 100.0  # Ils vont plus vite que les arcs : il ne faut pas qu'ils les rattrapent.
+	const ECART := 68.0
+	var nombre := hasard.randi_range(1, 3)
+	var amplitude := hasard.randf_range(0.0, reglages.ennemi_ondulation)
+	var frequence := hasard.randf_range(2.6, 3.8)
+	var hauteur := hasard.randf_range(40.0 + amplitude, 210.0 - amplitude)
+	var phase := hasard.randf_range(0.0, TAU)
+	for i in nombre:
+		var ennemi: Ennemi = _ennemis_libres.pop_back()
+		if ennemi == null:
+			ennemi = ENNEMI.instantiate()
+			add_child(ennemi)
+		ennemi.placer(reglages, Vector2(x + AVANCE + ECART * i, hauteur), amplitude, frequence, phase - 0.9 * i)
+		ennemis.append(ennemi)
+	return AVANCE + ECART * (nombre - 1)

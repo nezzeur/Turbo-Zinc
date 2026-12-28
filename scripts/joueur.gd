@@ -3,6 +3,7 @@ extends Node2D
 ## L'avion : maintenir pour monter, relâcher pour descendre.
 
 const REBOND := 0.35
+const BOUCHE := Vector2(38, -6)
 
 var reglages: Reglages
 var vitesse_verticale := 0.0
@@ -16,6 +17,7 @@ var _zones: Array[Zone] = [
 
 @onready var flamme: Flamme = $Flamme
 @onready var fumee: CPUParticles2D = $Fumee
+@onready var eclair: Eclair = $Eclair
 
 
 func avancer(delta: float, vitesse_defilement: float) -> void:
@@ -41,6 +43,11 @@ func deplacer(delta: float, monte: bool) -> void:
 
 	var angle := deg_to_rad(reglages.inclinaison_max) * vitesse_verticale / vmax
 	rotation = lerp_angle(rotation, angle, 1.0 - exp(-reglages.inclinaison_reactivite * delta))
+
+
+## Le bout du canon, d'où partent les balles.
+func bouche() -> Vector2:
+	return transform * BOUCHE
 
 
 func zones() -> Array[Zone]:

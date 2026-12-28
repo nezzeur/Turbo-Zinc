@@ -62,6 +62,8 @@ func _arcs(graine: int, metres: float, secondes: float) -> void:
 			metres += vitesse * PAS / reglages.pixels_par_metre
 			var danger := apparition.arcs.any(func(a: Arc) -> bool:
 				return absf(a.position.x - 114.0) < a.demi_largeur() + 50.0)
+			danger = danger or apparition.ennemis.any(func(e: Ennemi) -> bool:
+				return absf(e.position.x - 114.0) < 80.0)
 			var restants: Array[Vector3] = []
 			var choix_restants: Array[bool] = []
 			for i in suivants.size():
@@ -69,7 +71,7 @@ func _arcs(graine: int, metres: float, secondes: float) -> void:
 				joueur.vitesse_verticale = suivants[i].y
 				joueur.rotation = suivants[i].z
 				joueur.deplacer(PAS, choix[i])
-				if danger and _touche_arc(apparition, joueur):
+				if danger and _touche(apparition, joueur):
 					continue
 				restants.append(Vector3(joueur.position.y, joueur.vitesse_verticale, joueur.rotation))
 				choix_restants.append(choix[i])
@@ -88,15 +90,21 @@ func _arcs(graine: int, metres: float, secondes: float) -> void:
 			etats = [Vector3(135, 0, 0)]
 			for arc in apparition.arcs:
 				arc.position.x = -500.0
+			for ennemi in apparition.ennemis:
+				ennemi.position.x = -500.0
 	print("arcs graine %d jusqu'à %d m : au moins %d positions possibles" % [graine, metres, minimum])
 	apparition.free()
 	joueur.free()
 
 
-func _touche_arc(apparition: Apparition, joueur: Joueur) -> bool:
+## Les ennemis comptent comme des obstacles : il faut pouvoir passer même sans les abattre.
+func _touche(apparition: Apparition, joueur: Joueur) -> bool:
 	for zone in joueur.zones():
 		for arc in apparition.arcs:
 			if zone.touche(arc.zone()):
+				return true
+		for ennemi in apparition.ennemis:
+			if zone.touche(ennemi.zone()):
 				return true
 	return false
 
@@ -131,7 +139,7 @@ func _missiles(graine: int, metres: float) -> void:
 			# Sans menace, il tient à peu près sa hauteur.
 			var monte := not sens_bas if menace else joueur.vitesse_verticale > 0.0
 			joueur.deplacer(PAS, monte)
-			if apparition.touche(joueur.zones()):
+			if apparition.obstacle_touche(joueur.zones()) != null:
 				touches += 1
 				print("  touché : avion %s, missiles %s" % [joueur.position, apparition.missiles.map(func(m: Missile) -> Vector2: return m.position)])
 				break
