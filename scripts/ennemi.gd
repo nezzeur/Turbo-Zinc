@@ -43,8 +43,8 @@ func avancer(delta: float, recul: float) -> void:
 
 
 ## Renvoie vrai si l'ennemi est abattu.
-func blesser() -> bool:
-	vie -= 1
+func blesser(degats: int) -> bool:
+	vie -= degats
 	_flash = DUREE_FLASH
 	image.modulate = Color(3, 3, 3)
 	return vie <= 0

@@ -4,6 +4,9 @@ extends Node
 
 signal univers_change(univers: Univers)
 signal annonce(texte: String)
+signal boss_arrive
+signal boss_vaincu
+signal nuage
 
 enum Etape { ROUTE, CIEL_LIBRE, BOSS, VICTOIRE, NUAGE }
 
@@ -54,6 +57,7 @@ func avancer(delta: float, metres: float, largeur: float) -> void:
 		Etape.CIEL_LIBRE:
 			if _apparition.vide():
 				annonce.emit("ATTENTION !")
+				boss_arrive.emit()
 				_boss.arriver(univers(), _reglages.boss_vie + _reglages.boss_vie_en_plus * victoires, largeur)
 				_attente = _reglages.boss_bonus / 2.0
 				etape = Etape.BOSS
@@ -65,6 +69,7 @@ func avancer(delta: float, metres: float, largeur: float) -> void:
 			if _attente <= 0.0:
 				victoires += 1
 				_transition.lancer(largeur)
+				nuage.emit()
 				etape = Etape.NUAGE
 		Etape.NUAGE:
 			if not _transition.en_cours:
@@ -75,6 +80,7 @@ func avancer(delta: float, metres: float, largeur: float) -> void:
 
 func _quand_vaincu() -> void:
 	annonce.emit("BOSS VAINCU !")
+	boss_vaincu.emit()
 	_butin.pluie(_boss.position, _apparition.hasard)
 	# Le temps de ramasser les pièces.
 	_attente = 3.2

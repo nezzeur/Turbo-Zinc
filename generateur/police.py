@@ -1,4 +1,5 @@
 """Dessine la police pixel du jeu : python3 generateur/police.py (depuis la racine du projet)."""
+import os
 from PIL import Image
 G = {
  '0': '01110 10001 10011 10101 11001 10001 01110', '1': '00100 01100 00100 00100 00100 00100 01110',
@@ -21,23 +22,31 @@ G = {
  'Y': '10001 10001 01010 00100 00100 00100 00100', 'Z': '11111 00001 00010 00100 01000 10000 11111',
  '!': '00100 00100 00100 00100 00100 00000 00100', "'": '00100 00100 00000 00000 00000 00000 00000',
  '-': '00000 00000 00000 11111 00000 00000 00000', '.': '00000 00000 00000 00000 00000 00000 00100',
+ '%': '11001 11010 00010 00100 01000 01011 10011', ',': '00000 00000 00000 00000 00000 00100 01000',
+ '?': '01110 10001 00001 00110 00100 00000 00100', '/': '00001 00010 00010 00100 01000 01000 10000',
+ '(': '00010 00100 01000 01000 01000 00100 00010', ')': '01000 00100 00010 00010 00010 00100 01000',
  ':': '00000 00100 00000 00000 00000 00100 00000', '+': '00000 00100 00100 11111 00100 00100 00000',
 }
-# Même ordre que « character_ranges » dans polices/pixel.png.import : 0x20 à 0x5F, puis É È À Ê.
-ORDRE = [chr(c) for c in range(0x20, 0x60)] + list('ÉÈÀÊ')
-ACCENTS = {'É': ('E', '00010 00100'), 'È': ('E', '01000 00100'), 'À': ('A', '01000 00100'), 'Ê': ('E', '00100 01010')}
-COLONNES, LIGNES, L, H = 17, 4, 7, 11
-im = Image.new('RGBA', (COLONNES * L, LIGNES * H))
-for i, car in enumerate(ORDRE):
-    base, accent = ACCENTS.get(car, (car, '00000 00000'))
-    if base not in G:
-        continue
-    lignes = (accent + ' ' + G[base]).split()
-    plein = {(x + 1, y + 1) for y, l in enumerate(lignes) for x, b in enumerate(l) if b == '1'}
-    contour = {(x + a, y + b) for x, y in plein for a in (-1, 0, 1) for b in (-1, 0, 1)} - plein
-    ox, oy = i % COLONNES * L, i // COLONNES * H
-    for x, y in contour:
-        im.putpixel((ox + x, oy + y), (20, 16, 32, 255))
-    for x, y in plein:
-        im.putpixel((ox + x, oy + y), (255, 255, 255, 255))
-im.save('polices/pixel.png')
+# Même ordre que « character_ranges » dans polices/pixel.png.import : 0x20 à 0x5F, puis les lettres accentuées.
+ORDRE = [chr(c) for c in range(0x20, 0x60)] + list('ÉÈÀÊÂÔÎÛÙÇ')
+ACCENTS = {'É': ('E', '00010 00100'), 'È': ('E', '01000 00100'), 'À': ('A', '01000 00100'), 'Ê': ('E', '00100 01010'),
+           'Â': ('A', '00100 01010'), 'Ô': ('O', '00100 01010'), 'Î': ('I', '00100 01010'), 'Û': ('U', '00100 01010'),
+           'Ù': ('U', '01000 00100'), 'Ç': ('C', '00000 00000')}
+COLONNES, LIGNES, L, H = 17, 5, 7, 11
+if __name__ == '__main__':
+    im = Image.new('RGBA', (COLONNES * L, LIGNES * H))
+    for i, car in enumerate(ORDRE):
+        base, accent = ACCENTS.get(car, (car, '00000 00000'))
+        if base not in G:
+            continue
+        lignes = (accent + ' ' + G[base]).split()
+        if car == 'Ç':  # remonté d'un pixel, pour loger la cédille
+            lignes = lignes[1:] + ['00100']
+        plein = {(x + 1, y + 1) for y, l in enumerate(lignes) for x, b in enumerate(l) if b == '1'}
+        contour = {(x + a, y + b) for x, y in plein for a in (-1, 0, 1) for b in (-1, 0, 1)} - plein
+        ox, oy = i % COLONNES * L, i // COLONNES * H
+        for x, y in contour:
+            im.putpixel((ox + x, oy + y), (20, 16, 32, 255))
+        for x, y in plein:
+            im.putpixel((ox + x, oy + y), (255, 255, 255, 255))
+    im.save(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../polices/pixel.png'))

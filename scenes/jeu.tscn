@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/boss.tscn" id="13"]
 [ext_resource type="Script" path="res://scripts/voyage.gd" id="14"]
 [ext_resource type="Script" path="res://scripts/meteo.gd" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/pause.tscn" id="16"]
 
 [node name="Jeu" type="Node2D"]
 script = ExtResource("1")
@@ -53,3 +54,5 @@ script = ExtResource("14")
 [node name="Affichage" parent="." instance=ExtResource("8")]
 
 [node name="Fin" parent="." instance=ExtResource("7")]
+
+[node name="Pause" parent="." instance=ExtResource("16")]

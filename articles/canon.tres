@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Article" format=3]
+
+[ext_resource type="Script" path="res://scripts/article.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/arme_canon.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "canon"
+nom = "CANON"
+description = "LENT, MAIS 3 FOIS PLUS FORT"
+type = 1
+prix = Array[int]([400])
+image = ExtResource("2")
+cadence = 0.45
+degats = 3
+rapidite = 0.85
+taille_balle = Vector2i(9, 7)
+couleur = Color(0.35, 0.38, 0.45, 1)
+coeur = Color(0.75, 0.8, 0.88, 1)
+son = "tir_canon"

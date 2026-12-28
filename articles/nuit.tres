@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Article" format=3]
+
+[ext_resource type="Script" path="res://scripts/article.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "nuit"
+nom = "NÉON"
+description = "POUR BRILLER EN VILLE"
+type = 2
+prix = Array[int]([200])

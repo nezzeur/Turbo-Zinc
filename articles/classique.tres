@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Article" format=3]
+
+[ext_resource type="Script" path="res://scripts/article.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "classique"
+nom = "CLASSIQUE"
+description = "BONNET VERT ET ÉCHARPE JAUNE"
+type = 2
+prix = Array[int]([])

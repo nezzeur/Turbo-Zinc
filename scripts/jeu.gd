@@ -22,6 +22,12 @@ var _secousse := 0.0
 var _pieces_encaissees := 0
 var _ancien_record := 0
 var _metres_finaux := 0
+var _avion: Article
+var _arme: Article
+var _duree_triple := 0.0
+var _duree_aimant := 0.0
+var _serie_pieces := 0
+var _temps_piece := 0.0
 var _temps_secousse := 0.0
 
 @onready var decor: Decor = $Decor
@@ -36,11 +42,20 @@ var _temps_secousse := 0.0
 @onready var meteo: MeteoVisuelle = $Meteo
 @onready var affichage: Affichage = $Affichage
 @onready var fin: Fin = $Fin
+@onready var pause: Pause = $Pause
 
 
 func _ready() -> void:
 	vitesse = reglages.defilement_depart
+	_avion = Sauvegarde.choisi(Article.Type.AVION)
+	_arme = Sauvegarde.choisi(Article.Type.ARME)
+	_duree_triple = reglages.triple_duree + Sauvegarde.gain("duree_triple")
+	_duree_aimant = reglages.aimant_duree + Sauvegarde.gain("duree_aimant")
+	Missions.nouvelle_partie()
+	Missions.reussie.connect(_reussir_mission)
 	joueur.reglages = reglages
+	joueur.equiper(_avion, Sauvegarde.choisi(Article.Type.TENUE))
+	tirs.arme = _arme
 	tirs.reglages = reglages
 	apparition.commencer(reglages)
 	apparition.butin = butin
@@ -50,12 +65,17 @@ func _ready() -> void:
 	boss.preparer(reglages, apparition, explosions)
 	voyage.univers_change.connect(_changer_univers)
 	voyage.annonce.connect(affichage.annoncer)
+	_brancher_sons()
 	voyage.commencer(reglages, apparition, butin, boss, transition)
 	_ancien_record = Sauvegarde.record
 	affichage.montrer_distance(0, _ancien_record)
 	affichage.montrer_pieces(0)
 	affichage.montrer_bonus(0.0, 0.0)
 	fin.rejouer.connect(_rejouer)
+	fin.quitter.connect(_changer_scene)
+	pause.quitter.connect(func() -> void:
+		_encaisser()
+		_changer_scene("res://scenes/menu.tscn"))
 	get_viewport().size_changed.connect(_centrer)
 	_centrer()
 
@@ -83,19 +103,26 @@ func _physics_process(delta: float) -> void:
 	explosions.avancer(delta, vitesse * delta)
 	if tirs.avancer(delta, etat == Etat.VOL, triple > 0.0, joueur.bouche(), largeur):
 		joueur.eclair.briller()
+		Sons.varier(_arme.son)
 	_toucher_cibles()
 	var zones: Array[Zone] = []
 	if etat == Etat.VOL:
 		zones = joueur.zones()
-	butin.avancer(delta, vitesse * delta, joueur.position, zones, aimant > 0.0 and etat == Etat.VOL)
+	var portee := 0.0
+	if etat == Etat.VOL:
+		portee = reglages.aimant_portee if aimant > 0.0 else _avion.aimant
+	_temps_piece -= delta
+	butin.avancer(delta, vitesse * delta, joueur.position, zones, portee)
 
 	match etat:
 		Etat.VOL:
 			triple = maxf(triple - delta, 0.0)
 			aimant = maxf(aimant - delta, 0.0)
+			_compter_metres()
+			Sons.moteur(joueur.flamme.pousse)
 			affichage.montrer_distance(int(metres()), _ancien_record)
 			affichage.vie_boss.montrer(float(boss.vie) / boss.vie_max if boss.present() else 0.0)
-			affichage.montrer_bonus(triple / reglages.triple_duree, aimant / reglages.aimant_duree)
+			affichage.montrer_bonus(triple / _duree_triple, aimant / _duree_aimant)
 			var obstacle: Node2D = null
 			if joueur.repit <= 0.0:
 				obstacle = _obstacle_touche(zones)
@@ -119,14 +146,21 @@ func _prendre_piece(place: Vector2) -> void:
 	pieces += 1
 	affichage.montrer_pieces(pieces)
 	explosions.creer(place, 0.12)
+	# Le son monte quand on ramasse plusieurs pièces à la suite.
+	_serie_pieces = mini(_serie_pieces + 1, 12) if _temps_piece > 0.0 else 0
+	_temps_piece = 0.5
+	Sons.jouer("piece", 1.0 + _serie_pieces * 0.04)
+	Missions.compter("pieces")
 
 
 func _prendre_bonus(type: Bonus.Type, _place: Vector2) -> void:
+	Sons.jouer("bonus")
+	Missions.compter("bonus")
 	match type:
 		Bonus.Type.TRIPLE:
-			triple = reglages.triple_duree
+			triple = _duree_triple
 		Bonus.Type.AIMANT:
-			aimant = reglages.aimant_duree
+			aimant = _duree_aimant
 		Bonus.Type.BOUCLIER:
 			joueur.bouclier = true
 
@@ -134,7 +168,8 @@ func _prendre_bonus(type: Bonus.Type, _place: Vector2) -> void:
 ## Le bouclier encaisse un choc, puis on ne craint rien le temps de se dégager.
 func _perdre_bouclier(obstacle: Node2D) -> void:
 	joueur.bouclier = false
-	joueur.repit = reglages.bouclier_repit
+	joueur.repit = reglages.bouclier_repit + Sauvegarde.gain("duree_repit")
+	Sons.jouer("bouclier")
 	_pause = reglages.choc_pause
 	_secouer(reglages.secousse_choc / 2.0)
 	if obstacle is Missile or obstacle is Ennemi:
@@ -157,7 +192,34 @@ func _notification(quoi: int) -> void:
 			_encaisser()
 
 
+func _brancher_sons() -> void:
+	apparition.missile_annonce.connect(Sons.jouer.bind("alerte"))
+	boss.tire.connect(Sons.jouer.bind("obus"))
+	boss.prepare_charge.connect(Sons.jouer.bind("charge"))
+	voyage.nuage.connect(Sons.jouer.bind("nuage"))
+	voyage.boss_arrive.connect(func() -> void:
+		Sons.jouer("alerte_boss")
+		Sons.musique(Sons.musique_boss))
+	voyage.boss_vaincu.connect(func() -> void:
+		Sons.jouer("bonus")
+		if etat == Etat.VOL:
+			Missions.compter("boss"))
+
+
+func _reussir_mission(texte: String, prix: int) -> void:
+	affichage.annoncer_mission(texte, prix)
+	Sons.jouer("mission")
+
+
+func _compter_metres() -> void:
+	var nouveaux := int(metres()) - _metres_finaux
+	if nouveaux > 0:
+		_metres_finaux += nouveaux
+		Missions.compter("metres", nouveaux)
+
+
 func _changer_univers(univers: Univers) -> void:
+	Sons.musique(univers.musique)
 	decor.montrer(univers)
 	meteo.type = univers.meteo
 
@@ -178,7 +240,9 @@ func _toucher_cibles() -> void:
 		if boss.present() and zone.touche(boss.cible()):
 			explosions.creer(balle.position, 0.3)
 			tirs.retirer(i)
-			if boss.blesser():
+			Sons.varier("impact")
+			if boss.blesser(_arme.degats):
+				Sons.jouer("grosse_explosion")
 				_pause = reglages.choc_pause
 				_secouer(reglages.secousse_choc)
 			continue
@@ -186,7 +250,8 @@ func _toucher_cibles() -> void:
 			if zone.touche(ennemi.cible()):
 				explosions.creer(balle.position, 0.3)
 				tirs.retirer(i)
-				if ennemi.blesser():
+				Sons.varier("impact")
+				if ennemi.blesser(_arme.degats):
 					_abattre(ennemi)
 				break
 		if i >= tirs.balles.size() or tirs.balles[i] != balle:
@@ -200,6 +265,9 @@ func _toucher_cibles() -> void:
 
 func _abattre(ennemi: Ennemi) -> void:
 	explosions.creer(ennemi.position)
+	Sons.varier("explosion")
+	if etat == Etat.VOL:
+		Missions.compter("ennemis")
 	apparition.retirer(ennemi)
 	_pause = reglages.ennemi_pause
 	_secouer(reglages.secousse_ennemi)
@@ -209,8 +277,10 @@ func _choc(obstacle: Node2D) -> void:
 	etat = Etat.CHOC
 	_vitesse_choc = vitesse
 	_pause = reglages.choc_pause
-	_metres_finaux = int(metres())
 	_encaisser()
+	pause.active = false
+	Sons.couper_moteur()
+	Sons.jouer("choc")
 	joueur.casser()
 	affichage.montrer_bonus(0.0, 0.0)
 	explosions.creer(joueur.position + Vector2(10, 0), 1.3)
@@ -231,6 +301,10 @@ func _trembler(delta: float) -> void:
 	_temps_secousse = maxf(_temps_secousse - delta, 0.0)
 	var force := minf(_secousse, Decor.MARGE) * _temps_secousse / reglages.secousse_duree
 	position = Vector2(randf_range(-force, force), _marge_haut + randf_range(-force, force)).round()
+
+
+func _changer_scene(scene: String) -> void:
+	get_tree().change_scene_to_file(scene)
 
 
 func _rejouer() -> void:

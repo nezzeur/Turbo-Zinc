@@ -3,6 +3,8 @@ extends Node2D
 ## Gros avion ennemi : il flotte à droite de l'écran et enchaîne ses attaques.
 
 signal vaincu
+signal tire
+signal prepare_charge
 
 enum Etat { ABSENT, ENTREE, REPOS, ATTAQUE, ALERTE_CHARGE, CHARGE, MORT }
 
@@ -106,8 +108,8 @@ func present() -> bool:
 
 
 ## Renvoie vrai si c'est le coup de grâce.
-func blesser() -> bool:
-	vie -= 1
+func blesser(degats: int) -> bool:
+	vie -= degats
 	_flash = 0.05
 	if vie > 0:
 		return false
@@ -152,6 +154,7 @@ func _choisir() -> void:
 		Univers.Attaque.CHARGE:
 			etat = Etat.ALERTE_CHARGE
 			_temps = 1.15
+			prepare_charge.emit()
 
 
 func _tirer(avion: Vector2) -> void:
@@ -167,6 +170,7 @@ func _tirer(avion: Vector2) -> void:
 			for i in 4:
 				_apparition.tirer_obus(bouche, Vector2.from_angle(vise + (i - 1.5) * 0.36) * vitesse)
 			_temps = 1.0
+			tire.emit()
 		Univers.Attaque.RIDEAU:
 			# Le trou ne saute pas trop loin d'un rideau à l'autre.
 			_trou = clampf(_trou + _apparition.hasard.randf_range(-80.0, 80.0), 68.0, 180.0)
@@ -175,6 +179,7 @@ func _tirer(avion: Vector2) -> void:
 				if absf(rang - _trou) > _reglages.rideau_trou / 2.0:
 					_apparition.tirer_obus(bouche, Vector2(-vitesse, 0.0), rang)
 			_temps = 1.6
+			tire.emit()
 		Univers.Attaque.MISSILES:
 			_apparition.lancer_salve(3)
 			_temps = 3.0

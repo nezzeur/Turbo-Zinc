@@ -14,3 +14,4 @@ enum Attaque { EVENTAIL, RIDEAU, MISSILES, CHARGE }
 @export var boss: Texture2D
 @export var attaques: Array[Attaque] = []
 @export var meteo := Meteo.AUCUNE
+@export var musique: AudioStream

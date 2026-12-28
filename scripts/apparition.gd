@@ -3,6 +3,8 @@ extends Node2D
 ## Place les obstacles par motifs, les fait avancer et réutilise ceux qui sont sortis de l'écran.
 ## Règle d'or : il reste toujours un passage. Les missiles ne partent qu'une fois le reste passé.
 
+signal missile_annonce
+
 const ARC := preload("res://scenes/arc.tscn")
 const MISSILE := preload("res://scenes/missile.tscn")
 const ENNEMI := preload("res://scenes/ennemi.tscn")
@@ -161,6 +163,7 @@ func _lancer_missiles(delta: float, vitesse: float, avion: Vector2, largeur: flo
 		add_child(missile)
 	missile.placer(reglages, avion.y, largeur)
 	missiles.append(missile)
+	missile_annonce.emit()
 	_missiles_prevus -= 1
 	_attente_missile = reglages.missile_ecart
 

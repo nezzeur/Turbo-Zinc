@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/menu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/decor.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/flamme.gd" id="3"]
+[ext_resource type="Texture2D" path="res://sprites/heros/luge_classique.png" id="4"]
+[ext_resource type="Texture2D" path="res://sprites/logo.png" id="5"]
+[ext_resource type="Texture2D" path="res://sprites/piece_0.png" id="6"]
+[ext_resource type="Script" path="res://scripts/liste_missions.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/bouton_son.gd" id="8"]
+
+[node name="Menu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Monde" type="Node2D" parent="."]
+physics_interpolation_mode = 2
+
+[node name="Decor" parent="Monde" instance=ExtResource("2")]
+
+[node name="Heros" type="Node2D" parent="Monde"]
+scale = Vector2(2, 2)
+
+[node name="Flamme" type="Node2D" parent="Monde/Heros"]
+position = Vector2(-37, 8)
+script = ExtResource("3")
+pousse = true
+
+[node name="Image" type="Sprite2D" parent="Monde/Heros"]
+texture = ExtResource("4")
+
+[node name="Logo" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 236.0
+offset_bottom = 104.0
+mouse_filter = 2
+texture = ExtResource("5")
+
+[node name="Droite" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -226.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = -10.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Compte" type="HBoxContainer" parent="Droite"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="Record" type="Label" parent="Droite/Compte"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "RECORD 0 M"
+
+[node name="Piece" type="TextureRect" parent="Droite/Compte"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("6")
+stretch_mode = 5
+
+[node name="Pieces" type="Label" parent="Droite/Compte"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.23, 1)
+text = "0"
+
+[node name="Jouer" type="Button" parent="Droite"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 46)
+theme_type_variation = &"BoutonVert"
+theme_override_font_sizes/font_size = 22
+text = "JOUER"
+
+[node name="Boutique" type="Button" parent="Droite"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 34)
+text = "BOUTIQUE"
+
+[node name="Cadre" type="PanelContainer" parent="Droite"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Missions" type="VBoxContainer" parent="Droite/Cadre"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("7")
+
+[node name="Options" type="HBoxContainer" parent="Droite"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Musique" type="Button" parent="Droite/Options"]
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("8")
+
+[node name="Effets" type="Button" parent="Droite/Options"]
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("8")
+quoi = "effets"
+titre = "SONS"

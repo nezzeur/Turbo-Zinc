@@ -5,6 +5,7 @@ extends Node2D
 const BALLE := preload("res://scenes/balle.tscn")
 
 var reglages: Reglages
+var arme: Article
 var balles: Array[Balle] = []
 
 var _libres: Array[Balle] = []
@@ -20,7 +21,7 @@ func avancer(delta: float, tire: bool, triple: bool, bouche: Vector2, largeur: f
 	_attente = maxf(_attente - delta, -delta)
 	if not tire or _attente > 0.0:
 		return false
-	_attente += 1.0 / reglages.tirs_par_seconde
+	_attente += 1.0 / (reglages.tirs_par_seconde * arme.cadence)
 	_tirer(bouche, 0.0)
 	if triple:
 		_tirer(bouche, -deg_to_rad(reglages.triple_angle))
@@ -33,9 +34,10 @@ func _tirer(bouche: Vector2, angle: float) -> void:
 	if balle == null:
 		balle = BALLE.instantiate()
 		add_child(balle)
+	balle.arme = arme
 	balle.position = bouche
 	balle.rotation = angle
-	balle.vitesse = Vector2.from_angle(angle) * reglages.balle_vitesse
+	balle.vitesse = Vector2.from_angle(angle) * reglages.balle_vitesse * arme.rapidite
 	balle.reset_physics_interpolation()
 	balle.show()
 	balles.append(balle)

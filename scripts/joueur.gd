@@ -22,10 +22,16 @@ var _zones: Array[Zone] = [
 	Zone.new(Vector2(-6, 6), Vector2(-5, -13), 7.0),
 ]
 
+@onready var image: Sprite2D = $Image
 @onready var flamme: Flamme = $Flamme
 @onready var fumee: CPUParticles2D = $Fumee
 @onready var eclair: Eclair = $Eclair
 @onready var bulle: Node2D = $Bulle
+
+
+func equiper(avion: Article, tenue: Article) -> void:
+	image.texture = Catalogue.image_heros(avion, tenue)
+	bouclier = avion.bouclier_au_depart
 
 
 func avancer(delta: float, vitesse_defilement: float) -> void:

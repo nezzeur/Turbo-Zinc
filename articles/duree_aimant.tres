@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Article" format=3]
+
+[ext_resource type="Script" path="res://scripts/article.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/bonus_aimant.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "duree_aimant"
+nom = "AIMANT"
+description = "DURE 2 S DE PLUS PAR NIVEAU"
+type = 3
+prix = Array[int]([150, 350, 700])
+image = ExtResource("2")
+gain = 2.0

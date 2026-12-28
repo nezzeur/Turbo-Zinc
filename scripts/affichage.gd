@@ -6,6 +6,8 @@ const OR := Color(1, 0.82, 0.23)
 const DUREE_ANNONCE := 2.4
 
 var _temps_annonce := 0.0
+var _temps_succes := 0.0
+var _succes: Array[String] = []
 
 @onready var distance: Label = $Distance
 @onready var record: Label = $Record
@@ -13,6 +15,7 @@ var _temps_annonce := 0.0
 @onready var jauge_triple: Jauge = $Triple
 @onready var jauge_aimant: Jauge = $Aimant
 @onready var annonce: Label = $Annonce
+@onready var succes: Label = $Succes
 @onready var vie_boss: VieBoss = $VieBoss
 
 
@@ -20,7 +23,17 @@ func _process(delta: float) -> void:
 	_temps_annonce = maxf(_temps_annonce - delta, 0.0)
 	annonce.modulate.a = minf(_temps_annonce * 2.0, 1.0)
 	annonce.size.x = get_viewport_rect().size.x
+	succes.size.x = get_viewport_rect().size.x
+	_temps_succes = maxf(_temps_succes - delta, 0.0)
+	succes.modulate.a = minf(_temps_succes * 3.0, 1.0)
+	if _temps_succes <= 0.0 and not _succes.is_empty():
+		succes.text = _succes.pop_front()
+		_temps_succes = DUREE_ANNONCE
 	vie_boss.position.x = floorf(get_viewport_rect().size.x / 2.0)
+
+
+func annoncer_mission(texte: String, prix: int) -> void:
+	_succes.append("%s : +%d" % [texte, prix])
 
 
 func annoncer(texte: String) -> void:

@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pause.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/bouton_son.gd" id="2"]
+
+[node name="Pause" type="CanvasLayer"]
+process_mode = 3
+layer = 2
+script = ExtResource("1")
+
+[node name="Bouton" type="Button" parent="."]
+unique_name_in_owner = true
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -42.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = 38.0
+focus_mode = 0
+
+[node name="Barre1" type="ColorRect" parent="Bouton"]
+offset_left = 10.0
+offset_top = 8.0
+offset_right = 14.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Barre2" type="ColorRect" parent="Bouton"]
+offset_left = 18.0
+offset_top = 8.0
+offset_right = 22.0
+offset_bottom = 20.0
+mouse_filter = 2
+
+[node name="Panneau" type="ColorRect" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.05, 0.03, 0.12, 0.65)
+
+[node name="Boutons" type="VBoxContainer" parent="Panneau"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.0
+offset_top = -92.0
+offset_right = 80.0
+offset_bottom = 92.0
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Titre" type="Label" parent="Panneau/Boutons"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "PAUSE"
+horizontal_alignment = 1
+
+[node name="Reprendre" type="Button" parent="Panneau/Boutons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BoutonVert"
+text = "REPRENDRE"
+
+[node name="Musique" type="Button" parent="Panneau/Boutons"]
+layout_mode = 2
+script = ExtResource("2")
+
+[node name="Effets" type="Button" parent="Panneau/Boutons"]
+layout_mode = 2
+script = ExtResource("2")
+quoi = "effets"
+titre = "SONS"
+
+[node name="Menu" type="Button" parent="Panneau/Boutons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "MENU"
+
+[node name="Chiffre" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_font_sizes/font_size = 66
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -24,6 +24,8 @@ Jeu de course sans fin en 2D, dans l'esprit des jeux d'arcade mobile façon Jetp
 
 ## Organisation
 - `scenes/` et `scripts/` : jeu, joueur, balle, arc, missile, ennemi, boss, piece, bonus, menu, boutique, fin.
+- `articles/` : un fichier par objet de la boutique (prix, effets), listés dans `scripts/catalogue.gd`. Les missions sont dans `scripts/missions.gd`, l'allure des boutons dans `theme.tres`.
+- `sons/` : tous fabriqués par `generateur/sons.py` (demande aussi ffmpeg), volumes dans `scripts/sons.gd`. `sprites/heros/` et le logo viennent de `generateur/heros.py`.
 - `apparition.gd` place les obstacles par motifs. Il doit toujours rester un passage.
 - `sauvegarde.gd` (autoload) écrit dans `user://` : pièces, record, avions, missions.
 - Réutiliser les balles, pièces et explosions au lieu de les recréer.

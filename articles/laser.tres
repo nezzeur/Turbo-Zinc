@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Article" format=3]
+
+[ext_resource type="Script" path="res://scripts/article.gd" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/arme_laser.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "laser"
+nom = "LASER"
+description = "TIRE TRÈS VITE"
+type = 1
+prix = Array[int]([900])
+image = ExtResource("2")
+cadence = 1.6
+rapidite = 1.5
+taille_balle = Vector2i(16, 3)
+couleur = Color(0.18, 0.82, 1, 1)
+coeur = Color(1, 1, 1, 1)
+son = "tir_laser"

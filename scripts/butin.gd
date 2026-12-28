@@ -27,10 +27,11 @@ func commencer(p_reglages: Reglages) -> void:
 	bonus.hide()
 
 
-func avancer(delta: float, recul: float, avion: Vector2, zones: Array[Zone], aimant: bool) -> void:
+## portee : distance à laquelle les pièces sont attirées, 0 sans aimant.
+func avancer(delta: float, recul: float, avion: Vector2, zones: Array[Zone], portee: float) -> void:
 	for i in range(pieces.size() - 1, -1, -1):
 		var piece := pieces[i]
-		if aimant and piece.position.distance_to(avion) < reglages.aimant_portee:
+		if piece.position.distance_to(avion) < portee:
 			piece.attiree = true
 		piece.avancer(delta, recul, avion)
 		var prise := _touche(piece.zone(), zones)

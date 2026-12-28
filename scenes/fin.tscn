@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/fin.gd" id="1"]
 [ext_resource type="FontFile" path="res://polices/pixel.png" id="2"]
 [ext_resource type="Texture2D" path="res://sprites/piece_0.png" id="3"]
+[ext_resource type="Script" path="res://scripts/liste_missions.gd" id="4"]
 
 [node name="Fin" type="CanvasLayer"]
 visible = false
@@ -20,7 +21,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 3
 alignment = 1
 
 [node name="Titre" type="Label" parent="Textes"]
@@ -64,6 +65,14 @@ theme_override_colors/font_color = Color(1, 0.82, 0.23, 1)
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 11
 
+[node name="Missions" type="VBoxContainer" parent="Textes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(290, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("4")
+
 [node name="Espace" type="Control" parent="Textes"]
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
@@ -76,3 +85,29 @@ theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 11
 text = "APPUIE POUR REJOUER"
 horizontal_alignment = 1
+
+[node name="Menu" type="Button" parent="."]
+unique_name_in_owner = true
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -40.0
+offset_right = 80.0
+offset_bottom = -10.0
+focus_mode = 0
+text = "MENU"
+
+[node name="Boutique" type="Button" parent="."]
+unique_name_in_owner = true
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -100.0
+offset_top = -40.0
+offset_right = -10.0
+offset_bottom = -10.0
+focus_mode = 0
+text = "BOUTIQUE"
